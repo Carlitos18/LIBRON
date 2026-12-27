@@ -188,4 +188,87 @@ document.addEventListener('DOMContentLoaded', () => {
         
         localStorage.setItem('favorites', JSON.stringify(favorites));
     };
+
+        // ... (código anterior) ...
+
+    // 7. Lógica da Página de Catálogo
+    const catalogContainer = document.getElementById('catalogContainer');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const searchCatalog = document.getElementById('searchCatalog');
+    const noResults = document.getElementById('noResults');
+
+    if (catalogContainer) {
+        let currentBooks = [];
+
+        fetch('js/books.json')
+            .then(response => response.json())
+            .then(data => {
+                currentBooks = data;
+                
+                // Preencher o select de categorias
+                const categories = [...new Set(data.map(book => book.categoria))];
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categoryFilter.appendChild(option);
+                });
+
+                renderCatalog(currentBooks);
+            });
+
+        // Função de renderização do catálogo
+        function renderCatalog(books) {
+            if (books.length === 0) {
+                catalogContainer.innerHTML = '';
+                noResults.classList.remove('d-none');
+                return;
+            }
+            
+            noResults.classList.add('d-none');
+            catalogContainer.innerHTML = books.map(book => `
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0" style="border-left: 5px solid ${book.corCategoria}">
+                        <img src="${book.capa}" class="card-img-top" alt="${book.titulo}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">${book.titulo}</h5>
+                            <p class="card-text small text-muted">${book.autor}</p>
+                            <span class="badge" style="background-color: ${book.corCategoria}">${book.categoria}</span>
+                        </div>
+                        <div class="card-footer bg-transparent border-0">
+                            <a href="detalhes.html?id=${book.id}" class="btn btn-sm btn-outline-primary w-100">Ver Detalhes</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Evento de filtro por categoria
+        categoryFilter.addEventListener('change', () => {
+            const selectedCat = categoryFilter.value;
+            const term = searchCatalog.value.toLowerCase();
+            
+            const filtered = currentBooks.filter(book => {
+                const matchCat = selectedCat === 'all' || book.categoria === selectedCat;
+                const matchTerm = book.titulo.toLowerCase().includes(term) || book.autor.toLowerCase().includes(term);
+                return matchCat && matchTerm;
+            });
+            
+            renderCatalog(filtered);
+        });
+
+        // Evento de pesquisa no catálogo
+        searchCatalog.addEventListener('input', () => {
+            const term = searchCatalog.value.toLowerCase();
+            const selectedCat = categoryFilter.value;
+
+            const filtered = currentBooks.filter(book => {
+                const matchCat = selectedCat === 'all' || book.categoria === selectedCat;
+                const matchTerm = book.titulo.toLowerCase().includes(term) || book.autor.toLowerCase().includes(term);
+                return matchCat && matchTerm;
+            });
+
+            renderCatalog(filtered);
+        });
+    }
 });
