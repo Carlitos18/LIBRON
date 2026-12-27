@@ -47,7 +47,7 @@ bibliotech/
 
 O site está hospedado gratuitamente via GitHub Pages. Pode aceder à versão online através do seguinte link:
 
-👉 **[Aceder à BiblioTech](https://seu-usuario.github.io/bibliotech/)** 
+👉 **[Aceder à BiblioTech](https://carlitos18.github.io/LIBRON/)** 
 *(Substitua pelo link real do seu projeto)*
 
 ## 🤝 Contribuição
