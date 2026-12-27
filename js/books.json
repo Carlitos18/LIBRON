@@ -95,4 +95,32 @@
     "pdf": "pdfs/pedagogia_autonomia.pdf",
     "disponivel": true
   }
+    {
+    "id": 9,
+    "titulo": "Metodologia da Investigação Científica",
+    "autor": "Marina de Andrade Lakatos",
+    "categoria": "Académico",
+    "subCategoria": "Metodologia",
+    "corCategoria": "#475569", 
+    "ano": 2021,
+    "descricao": "Fundamentos e técnicas para a elaboração de trabalhos científicos.",
+    "capa": "img/capas/metodologia.jpg",
+    "pdf": "pdfs/metodologia_lakatos.pdf",
+    "disponivel": true,
+    "tipo": "Manual"
+  },
+  {
+    "id": 10,
+    "titulo": "Artigo: Impacto da IA na Educação",
+    "autor": "Revista Brasileira de Tecnologia",
+    "categoria": "Académico",
+    "subCategoria": "Artigo",
+    "corCategoria": "#0f172a", 
+    "ano": 2024,
+    "descricao": "Estudo sobre como a inteligência artificial está a transformar o ensino superior.",
+    "capa": "img/capas/artigo_ia.jpg",
+    "pdf": "pdfs/artigo_ia_educacao.pdf",
+    "disponivel": true,
+    "tipo": "Artigo"
+  }
 ]
