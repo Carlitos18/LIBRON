@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('themeToggle');
     
-    // --- MODO ESCURO ---
+    // --- 1. MODO ESCURO ---
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
             const currentTheme = document.body.getAttribute('data-theme');
@@ -29,11 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
             initHomePage();
             initCatalogPage();
             initDetailsPage();
-            initAcademicPage(); // Inicializa a biblioteca académica
+            initAcademicPage();
         })
         .catch(error => console.error('Erro ao carregar livros:', error));
 
-    // --- PÁGINA INICIAL ---
+    // --- 2. PÁGINA INICIAL ---
     function initHomePage() {
         const featuredContainer = document.getElementById('featuredBooks');
         const categoriesContainer = document.getElementById('categoriesContainer');
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- CATÁLOGO ---
+    // --- 3. CATÁLOGO GERAL ---
     function initCatalogPage() {
         const catalogContainer = document.getElementById('catalogContainer');
         const categoryFilter = document.getElementById('categoryFilter');
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCatalog(allBooks);
     }
 
-    // --- DETALHES E LEITOR PDF ---
+    // --- 4. DETALHES DO LIVRO ---
     function initDetailsPage() {
         const bookDetailsContainer = document.getElementById('bookDetailsContainer');
         if (!bookDetailsContainer) return;
@@ -175,56 +175,78 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- BIBLIOTECA ACADÉMICA ---
+    // --- 5. BIBLIOTECA ACADÉMICA (MELHORADA) ---
     function initAcademicPage() {
         const container = document.getElementById('academicContainer');
-        const typeFilter = document.getElementById('academicTypeFilter');
         const searchInput = document.getElementById('academicSearch');
-
+        const resultCount = document.getElementById('resultCount');
+        const noResults = document.getElementById('noResults');
+        
         if (!container) return;
 
+        let currentType = 'all';
         const academicBooks = allBooks.filter(book => book.categoria === 'Académico');
 
-        const renderAcademic = (books) => {
+        window.filterAcademicType = function(type) {
+            currentType = type;
+            document.querySelectorAll('.nav-pills .nav-link').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.textContent.includes(type === 'all' ? 'Todos' : type)) {
+                    btn.classList.add('active');
+                }
+            });
+            applyAcademicFilters();
+        };
+
+        const applyAcademicFilters = () => {
+            const term = searchInput.value.toLowerCase();
+            const filtered = academicBooks.filter(book => {
+                const matchType = currentType === 'all' || book.tipo === currentType;
+                const matchTerm = book.titulo.toLowerCase().includes(term) || 
+                                  book.autor.toLowerCase().includes(term) ||
+                                  book.descricao.toLowerCase().includes(term);
+                return matchType && matchTerm;
+            });
+            renderAcademicList(filtered);
+        };
+
+        const renderAcademicList = (books) => {
             if (books.length === 0) {
-                container.innerHTML = '<p class="text-center text-muted">Nenhum material académico encontrado.</p>';
+                container.innerHTML = '';
+                noResults.classList.remove('d-none');
+                resultCount.textContent = '0 recursos';
                 return;
             }
+            
+            noResults.classList.add('d-none');
+            resultCount.textContent = `${books.length} recurso(s)`;
+
             container.innerHTML = books.map(book => `
-                <div class="col">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-header text-white" style="background-color: ${book.corCategoria}">
-                            <small><i class="bi bi-file-earmark-text"></i> ${book.tipo || 'Recurso'}</small>
+                <div class="card academic-card border-0 shadow-sm p-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col-md-2 text-center">
+                            <i class="bi bi-file-earmark-pdf fs-1" style="color: ${book.corCategoria}"></i>
+                            <div class="small text-muted mt-1">${book.tipo}</div>
                         </div>
-                        <div class="card-body">
-                            <h5 class="card-title">${book.titulo}</h5>
-                            <p class="card-text text-muted small">${book.autor} • ${book.ano}</p>
-                            <p class="card-text">${book.descricao}</p>
-                            <span class="badge bg-secondary">${book.subCategoria}</span>
+                        <div class="col-md-8">
+                            <h5 class="mb-1">${book.titulo}</h5>
+                            <p class="text-muted mb-2 small"><i class="bi bi-person"></i> ${book.autor} | <i class="bi bi-calendar"></i> ${book.ano}</p>
+                            <p class="mb-2 small">${book.descricao.substring(0, 150)}...</p>
+                            <span class="badge bg-light text-dark border">${book.subCategoria}</span>
                         </div>
-                        <div class="card-footer bg-transparent border-0 d-flex justify-content-between">
-                            <button class="btn btn-sm btn-outline-dark" onclick="openPdf('${book.pdf}')">Ler Agora</button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="toggleFavorite(${book.id})"><i class="bi bi-heart"></i></button>
+                        <div class="col-md-2 text-end">
+                            <button class="btn btn-sm btn-outline-primary mb-2 w-100" onclick="openPdf('${book.pdf}')">Ler PDF</button>
+                            <button class="btn btn-sm btn-outline-danger w-100" onclick="toggleFavorite(${book.id})">
+                                <i class="bi bi-heart"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
             `).join('');
         };
 
-        const filterAcademic = () => {
-            const type = typeFilter.value;
-            const term = searchInput.value.toLowerCase();
-            const filtered = academicBooks.filter(book => {
-                const matchType = type === 'all' || book.tipo === type;
-                const matchTerm = book.titulo.toLowerCase().includes(term) || book.descricao.toLowerCase().includes(term);
-                return matchType && matchTerm;
-            });
-            renderAcademic(filtered);
-        };
-
-        typeFilter.addEventListener('change', filterAcademic);
-        searchInput.addEventListener('input', filterAcademic);
-        renderAcademic(academicBooks);
+        searchInput.addEventListener('input', applyAcademicFilters);
+        renderAcademicList(academicBooks);
     }
 
     // --- FUNÇÕES GLOBAIS ---
