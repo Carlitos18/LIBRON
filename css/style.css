@@ -1,0 +1,31 @@
+/* Variáveis para facilitar a troca de tema */
+:root {
+    --bg-color: #ffffff;
+    --text-color: #212529;
+}
+
+[data-theme="dark"] {
+    --bg-color: #212529;
+    --text-color: #f8f9fa;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Estilo para os cartões de categoria com cores variadas */
+.category-card {
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    transition: transform 0.2s;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    transform: scale(1.05);
+}

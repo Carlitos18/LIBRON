@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "titulo": "Introdução à Programação em Python",
+    "autor": "Carlos Silva",
+    "categoria": "Informática",
+    "corCategoria": "#3b82f6", 
+    "ano": 2023,
+    "descricao": "Um guia prático para iniciantes aprenderem os fundamentos da programação.",
+    "capa": "img/capas/python.jpg",
+    "pdf": "pdfs/python_intro.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 2,
+    "titulo": "Dom Quixote",
+    "autor": "Miguel de Cervantes",
+    "categoria": "Literatura",
+    "corCategoria": "#8b5cf6", 
+    "ano": 1605,
+    "descricao": "A história clássica do fidalgo que perdeu o juízo lendo livros de cavalaria.",
+    "capa": "img/capas/quixote.jpg",
+    "pdf": "pdfs/dom_quixote.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 3,
+    "titulo": "Cálculo Diferencial e Integral",
+    "autor": "James Stewart",
+    "categoria": "Matemática",
+    "corCategoria": "#f97316", 
+    "ano": 2020,
+    "descricao": "Referência essencial para estudantes de engenharia e ciências exatas.",
+    "capa": "img/capas/calculo.jpg",
+    "pdf": "pdfs/calculo_stewart.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 4,
+    "titulo": "Biologia Celular e Molecular",
+    "autor": "Harvey Lodish",
+    "categoria": "Ciências Naturais",
+    "corCategoria": "#10b981", 
+    "ano": 2021,
+    "descricao": "Explora os processos fundamentais da vida a nível celular.",
+    "capa": "img/capas/biologia.jpg",
+    "pdf": "pdfs/biologia_celular.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 5,
+    "titulo": "História da Arte Ocidental",
+    "autor": "H.W. Janson",
+    "categoria": "História",
+    "corCategoria": "#92400e", 
+    "ano": 2018,
+    "descricao": "Uma viagem através dos movimentos artísticos desde a antiguidade.",
+    "capa": "img/capas/historia_arte.jpg",
+    "pdf": "pdfs/historia_arte.pdf",
+    "disponivel": true
+  }
+]
