@@ -18,7 +18,7 @@ A **BiblioTech** é uma plataforma web moderna desenvolvida para facilitar o ace
 
 O projeto foi desenvolvido utilizando uma stack leve e eficiente para aplicações estáticas:
 
-*   **HTML5 & CSS3:** Estrutura semântica e design moderno.
+* **HTML5 & CSS3:** Estrutura semântica e design moderno.
 *   **JavaScript (ES6+):** Lógica interativa e manipulação do DOM.
 *   **Bootstrap 5:** Framework para responsividade e componentes visuais.
 *   **PDF.js:** Biblioteca da Mozilla para renderização de documentos PDF.
@@ -30,6 +30,7 @@ O projeto foi desenvolvido utilizando uma stack leve e eficiente para aplicaçõ
 A plataforma destaca-se pela sua interface colorida e organizada. Cada categoria de conhecimento possui uma identidade visual única (cor específica), facilitando a localização rápida dos materiais e evitando a monotonia visual.
 
 ## 📂 Estrutura do Projeto
+
 bibliotech/
 ├── index.html # Página inicial
 ├── catalogo.html # Catálogo geral de livros
@@ -42,13 +43,11 @@ bibliotech/
 │ └── books.json # Base de dados dos livros
 └── img/ # Imagens das capas
 
-
 ## 🌐 Como Acessar
 
 O site está hospedado gratuitamente via GitHub Pages. Pode aceder à versão online através do seguinte link:
 
-👉 **[Aceder à BiblioTech](https://carlitos18.github.io/LIBRON/)** 
-*(Substitua pelo link real do seu projeto)*
+👉 **[Aceder à BiblioTech](https://carlitos18.github.io/LIBRON/)**
 
 ## 🤝 Contribuição
 
