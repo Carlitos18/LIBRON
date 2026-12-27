@@ -58,5 +58,41 @@
     "capa": "img/capas/historia_arte.jpg",
     "pdf": "pdfs/historia_arte.pdf",
     "disponivel": true
+  },
+  {
+    "id": 6,
+    "titulo": "Princípios de Administração",
+    "autor": "Idalberto Chiavenato",
+    "categoria": "Administração",
+    "corCategoria": "#ec4899", 
+    "ano": 2022,
+    "descricao": "Conceitos fundamentais para a gestão moderna de empresas.",
+    "capa": "img/capas/admin.jpg",
+    "pdf": "pdfs/admin_principios.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 7,
+    "titulo": "Engenharia de Software Moderna",
+    "autor": "Marco Tulio Valente",
+    "categoria": "Engenharia",
+    "corCategoria": "#6366f1", 
+    "ano": 2021,
+    "descricao": "Abordagens ágeis e práticas para o desenvolvimento de software.",
+    "capa": "img/capas/eng_soft.jpg",
+    "pdf": "pdfs/eng_software.pdf",
+    "disponivel": true
+  },
+  {
+    "id": 8,
+    "titulo": "Pedagogia da Autonomia",
+    "autor": "Paulo Freire",
+    "categoria": "Educação",
+    "corCategoria": "#14b8a6", 
+    "ano": 1996,
+    "descricao": "Saberes necessários à prática educativa.",
+    "capa": "img/capas/pedagogia.jpg",
+    "pdf": "pdfs/pedagogia_autonomia.pdf",
+    "disponivel": true
   }
 ]
