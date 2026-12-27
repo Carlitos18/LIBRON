@@ -1,8 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Elementos Globais
     const themeToggle = document.getElementById('themeToggle');
     
-    // --- 1. MODO ESCURO ---
+    // --- MODO ESCURO ---
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
             const currentTheme = document.body.getAttribute('data-theme');
@@ -13,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '<i class="bi bi-moon-stars-fill"></i>';
             localStorage.setItem('theme', newTheme);
         });
-
         const savedTheme = localStorage.getItem('theme');
         if (savedTheme) {
             document.body.setAttribute('data-theme', savedTheme);
@@ -23,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Carregar dados dos livros uma única vez
     let allBooks = [];
     fetch('js/books.json')
         .then(response => response.json())
@@ -32,10 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
             initHomePage();
             initCatalogPage();
             initDetailsPage();
+            initAcademicPage(); // Inicializa a biblioteca académica
         })
         .catch(error => console.error('Erro ao carregar livros:', error));
 
-    // --- 2. PÁGINA INICIAL ---
+    // --- PÁGINA INICIAL ---
     function initHomePage() {
         const featuredContainer = document.getElementById('featuredBooks');
         const categoriesContainer = document.getElementById('categoriesContainer');
@@ -43,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!featuredContainer && !categoriesContainer) return;
 
-        // Renderizar Destaques
         if (featuredContainer) {
             const renderFeatured = (books) => {
                 featuredContainer.innerHTML = books.slice(0, 3).map(book => `
@@ -63,8 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 `).join('');
             };
             renderFeatured(allBooks);
-
-            // Pesquisa na Home
             if (searchInput) {
                 searchInput.addEventListener('input', (e) => {
                     const term = e.target.value.toLowerCase();
@@ -74,23 +69,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Renderizar Categorias
         if (categoriesContainer) {
             const categories = [...new Set(allBooks.map(book => book.categoria))];
             categoriesContainer.innerHTML = categories.map(cat => {
                 const color = allBooks.find(b => b.categoria === cat).corCategoria;
-                return `
-                    <div class="col-6 col-md-3">
-                        <div class="category-card" style="background-color: ${color}">
-                            <i class="bi bi-folder-fill fs-4"></i><br>${cat}
-                        </div>
-                    </div>
-                `;
+                return `<div class="col-6 col-md-3"><div class="category-card" style="background-color: ${color}"><i class="bi bi-folder-fill fs-4"></i><br>${cat}</div></div>`;
             }).join('');
         }
     }
 
-    // --- 3. PÁGINA DE CATÁLOGO ---
+    // --- CATÁLOGO ---
     function initCatalogPage() {
         const catalogContainer = document.getElementById('catalogContainer');
         const categoryFilter = document.getElementById('categoryFilter');
@@ -99,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!catalogContainer) return;
 
-        // Preencher Filtro de Categorias
         const categories = [...new Set(allBooks.map(book => book.categoria))];
         categories.forEach(cat => {
             const option = document.createElement('option');
@@ -145,12 +132,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         categoryFilter.addEventListener('change', filterBooks);
         searchCatalog.addEventListener('input', filterBooks);
-        
-        // Render inicial
         renderCatalog(allBooks);
     }
 
-    // --- 4. PÁGINA DE DETALHES E LEITOR PDF ---
+    // --- DETALHES E LEITOR PDF ---
     function initDetailsPage() {
         const bookDetailsContainer = document.getElementById('bookDetailsContainer');
         if (!bookDetailsContainer) return;
@@ -177,9 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <li><strong>Disponibilidade:</strong> ${book.disponivel ? '<span class="text-success">Disponível</span>' : '<span class="text-danger">Indisponível</span>'}</li>
                     </ul>
                     <div class="d-grid gap-2 d-md-block mt-4">
-                        <button class="btn btn-primary btn-lg" onclick="openPdf('${book.pdf}')">
-                            <i class="bi bi-eye"></i> Ler Online
-                        </button>
+                        <button class="btn btn-primary btn-lg" onclick="openPdf('${book.pdf}')"><i class="bi bi-eye"></i> Ler Online</button>
                         ${book.disponivel ? `<a href="${book.pdf}" download class="btn btn-outline-success btn-lg"><i class="bi bi-download"></i> Download</a>` : ''}
                         <button class="btn ${isFavorite ? 'btn-danger' : 'btn-outline-danger'} btn-lg" id="favBtn" onclick="toggleFavorite(${book.id})">
                             <i class="bi ${isFavorite ? 'bi-heart-fill' : 'bi-heart'}"></i> ${isFavorite ? 'Remover' : 'Favoritar'}
@@ -192,92 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Funções Globais (acessíveis pelo HTML)
-    window.toggleFavorite = function(id) {
-        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-        const btn = document.getElementById('favBtn');
-        
-        if (favorites.includes(id)) {
-            favorites = favorites.filter(favId => favId !== id);
-            btn.innerHTML = '<i class="bi bi-heart"></i> Favoritar';
-            btn.className = 'btn btn-outline-danger btn-lg';
-        } else {
-            favorites.push(id);
-            btn.innerHTML = '<i class="bi bi-heart-fill"></i> Remover';
-            btn.className = 'btn btn-danger btn-lg';
-        }
-        localStorage.setItem('favorites', JSON.stringify(favorites));
-    };
-
-    // --- LÓGICA DO LEITOR PDF.JS ---
-    let pdfDoc = null, pageNum = 1, pageRendering = false, pageNumPending = null, scale = 1.5;
-    const canvas = document.getElementById('the-canvas');
-    
-    window.openPdf = function(pdfPath) {
-        const viewer = document.getElementById('pdfViewerSection');
-        if (!viewer) return;
-        
-        viewer.classList.remove('d-none');
-        
-        pdfjsLib.getDocument(pdfPath).promise.then(function(pdfDoc_) {
-            pdfDoc = pdfDoc_;
-            document.getElementById('page_count').textContent = pdfDoc.numPages;
-            renderPage(pageNum);
-            viewer.scrollIntoView({ behavior: 'smooth' });
-        });
-    };
-
-    function renderPage(num) {
-        pageRendering = true;
-        if (!pdfDoc) return;
-
-        pdfDoc.getPage(num).then(function(page) {
-            var viewport = page.getViewport({scale: scale});
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-
-            var renderContext = {
-                canvasContext: canvas.getContext('2d'),
-                viewport: viewport
-            };
-            var renderTask = page.render(renderContext);
-
-            renderTask.promise.then(function() {
-                pageRendering = false;
-                if (pageNumPending !== null) {
-                    renderPage(pageNumPending);
-                    pageNumPending = null;
-                }
-            });
-        });
-        document.getElementById('page_num').textContent = num;
-    }
-
-    // Event Listeners do Leitor
-    document.getElementById('prevPage')?.addEventListener('click', () => {
-        if (pageNum <= 1) return;
-        pageNum--;
-        renderPage(pageNum);
-    });
-
-    document.getElementById('nextPage')?.addEventListener('click', () => {
-        if (!pdfDoc || pageNum >= pdfDoc.numPages) return;
-        pageNum++;
-        renderPage(pageNum);
-    });
-
-    document.getElementById('zoomIn')?.addEventListener('click', () => {
-        scale += 0.25;
-        renderPage(pageNum);
-    });
-
-    document.getElementById('zoomOut')?.addEventListener('click', () => {
-        if (scale <= 0.5) return;
-        scale -= 0.25;
-        renderPage(pageNum);
-    });
-
-        // --- 5. PÁGINA BIBLIOTECA ACADÉMICA ---
+    // --- BIBLIOTECA ACADÉMICA ---
     function initAcademicPage() {
         const container = document.getElementById('academicContainer');
         const typeFilter = document.getElementById('academicTypeFilter');
@@ -292,7 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.innerHTML = '<p class="text-center text-muted">Nenhum material académico encontrado.</p>';
                 return;
             }
-            
             container.innerHTML = books.map(book => `
                 <div class="col">
                     <div class="card h-100 border-0 shadow-sm">
@@ -307,9 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="card-footer bg-transparent border-0 d-flex justify-content-between">
                             <button class="btn btn-sm btn-outline-dark" onclick="openPdf('${book.pdf}')">Ler Agora</button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="toggleFavorite(${book.id})">
-                                <i class="bi bi-heart"></i>
-                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="toggleFavorite(${book.id})"><i class="bi bi-heart"></i></button>
                         </div>
                     </div>
                 </div>
@@ -319,7 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const filterAcademic = () => {
             const type = typeFilter.value;
             const term = searchInput.value.toLowerCase();
-            
             const filtered = academicBooks.filter(book => {
                 const matchType = type === 'all' || book.tipo === type;
                 const matchTerm = book.titulo.toLowerCase().includes(term) || book.descricao.toLowerCase().includes(term);
@@ -330,10 +224,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
         typeFilter.addEventListener('change', filterAcademic);
         searchInput.addEventListener('input', filterAcademic);
-        
         renderAcademic(academicBooks);
     }
 
-    // Chamar a função quando os dados estiverem prontos
-    // (Certifique-se de chamar initAcademicPage() dentro do .then do fetch)
+    // --- FUNÇÕES GLOBAIS ---
+    window.toggleFavorite = function(id) {
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        const btn = document.getElementById('favBtn');
+        if (favorites.includes(id)) {
+            favorites = favorites.filter(favId => favId !== id);
+            if(btn) {
+                btn.innerHTML = '<i class="bi bi-heart"></i> Favoritar';
+                btn.className = 'btn btn-outline-danger btn-lg';
+            }
+        } else {
+            favorites.push(id);
+            if(btn) {
+                btn.innerHTML = '<i class="bi bi-heart-fill"></i> Remover';
+                btn.className = 'btn btn-danger btn-lg';
+            }
+        }
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+    };
+
+    // --- LEITOR PDF.JS ---
+    let pdfDoc = null, pageNum = 1, pageRendering = false, pageNumPending = null, scale = 1.5;
+    const canvas = document.getElementById('the-canvas');
+    
+    window.openPdf = function(pdfPath) {
+        const viewer = document.getElementById('pdfViewerSection');
+        if (!viewer) return;
+        viewer.classList.remove('d-none');
+        pdfjsLib.getDocument(pdfPath).promise.then(function(pdfDoc_) {
+            pdfDoc = pdfDoc_;
+            document.getElementById('page_count').textContent = pdfDoc.numPages;
+            renderPage(pageNum);
+            viewer.scrollIntoView({ behavior: 'smooth' });
+        });
+    };
+
+    function renderPage(num) {
+        pageRendering = true;
+        if (!pdfDoc) return;
+        pdfDoc.getPage(num).then(function(page) {
+            var viewport = page.getViewport({scale: scale});
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            var renderContext = { canvasContext: canvas.getContext('2d'), viewport: viewport };
+            var renderTask = page.render(renderContext);
+            renderTask.promise.then(function() {
+                pageRendering = false;
+                if (pageNumPending !== null) { renderPage(pageNumPending); pageNumPending = null; }
+            });
+        });
+        document.getElementById('page_num').textContent = num;
+    }
+
+    document.getElementById('prevPage')?.addEventListener('click', () => { if (pageNum <= 1) return; pageNum--; renderPage(pageNum); });
+    document.getElementById('nextPage')?.addEventListener('click', () => { if (!pdfDoc || pageNum >= pdfDoc.numPages) return; pageNum++; renderPage(pageNum); });
+    document.getElementById('zoomIn')?.addEventListener('click', () => { scale += 0.25; renderPage(pageNum); });
+    document.getElementById('zoomOut')?.addEventListener('click', () => { if (scale <= 0.5) return; scale -= 0.25; renderPage(pageNum); });
 });

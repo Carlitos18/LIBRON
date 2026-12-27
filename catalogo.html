@@ -10,7 +10,6 @@
 </head>
 <body>
 
-    <!-- Barra de Navegação -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm sticky-top">
         <div class="container">
             <a class="navbar-brand fw-bold text-primary" href="index.html">
@@ -23,6 +22,7 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="index.html">Início</a></li>
                     <li class="nav-item"><a class="nav-link active" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="academica.html">Biblioteca Académica</a></li>
                 </ul>
                 <button class="btn btn-outline-secondary" id="themeToggle">
                     <i class="bi bi-moon-stars-fill"></i>
@@ -33,7 +33,6 @@
 
     <div class="container my-5">
         <div class="row">
-            <!-- Filtros Laterais -->
             <aside class="col-md-3 mb-4">
                 <div class="card shadow-sm">
                     <div class="card-header bg-primary text-white">
@@ -43,22 +42,16 @@
                         <label for="categoryFilter" class="form-label">Categoria</label>
                         <select class="form-select mb-3" id="categoryFilter">
                             <option value="all">Todas as Categorias</option>
-                            <!-- Opções carregadas via JS -->
                         </select>
-                        
                         <label for="searchCatalog" class="form-label">Pesquisar</label>
                         <input type="text" class="form-control" id="searchCatalog" placeholder="Título ou Autor...">
                     </div>
                 </div>
             </aside>
-
-            <!-- Lista de Livros -->
             <main class="col-md-9">
                 <h2 class="mb-4">Todos os Livros</h2>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="catalogContainer">
-                    <!-- Livros carregados via JS -->
-                </div>
-                <p id="noResults" class="text-center text-muted mt-4 d-none">Nenhum livro encontrado com estes critérios.</p>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="catalogContainer"></div>
+                <p id="noResults" class="text-center text-muted mt-4 d-none">Nenhum livro encontrado.</p>
             </main>
         </div>
     </div>
