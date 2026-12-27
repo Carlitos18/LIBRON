@@ -302,6 +302,119 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('page_num').textContent = num;
     }
 
+        // --- 6. PAINEL DE ADMINISTRAÇÃO ---
+    function initAdminPanel() {
+        const tableBody = document.getElementById('adminTableBody');
+        const bookForm = document.getElementById('bookForm');
+        const btnSave = document.getElementById('btnSave');
+        const btnCancel = document.getElementById('btnCancel');
+        
+        if (!tableBody) return;
+
+        // Carregar livros do localStorage se existirem, senão usa o allBooks
+        let adminBooks = JSON.parse(localStorage.getItem('adminBooks')) || allBooks;
+
+        const renderAdminTable = () => {
+            tableBody.innerHTML = adminBooks.map(book => `
+                <tr>
+                    <td><div style="width: 40px; height: 60px; background-color: ${book.corCategoria}; border-radius: 4px;"></div></td>
+                    <td>${book.titulo}</td>
+                    <td>${book.autor}</td>
+                    <td><span class="badge" style="background-color: ${book.corCategoria}">${book.categoria}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editBook(${book.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBook(${book.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            document.getElementById('totalBooks').textContent = `${adminBooks.length} livros`;
+        };
+
+        // Salvar ou Atualizar Livro
+        bookForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('bookId').value;
+            const newBook = {
+                id: id ? parseInt(id) : Date.now(), // Gera ID único se for novo
+                titulo: document.getElementById('inputTitle').value,
+                autor: document.getElementById('inputAuthor').value,
+                categoria: document.getElementById('inputCategory').value,
+                corCategoria: document.getElementById('inputColor').value,
+                ano: parseInt(document.getElementById('inputYear').value),
+                pdf: document.getElementById('inputPdf').value,
+                descricao: document.getElementById('inputDesc').value,
+                capa: "img/capas/default.jpg", // Imagem padrão para simplificar
+                disponivel: true,
+                tipo: document.getElementById('inputCategory').value === 'Académico' ? 'Manual' : 'Livro'
+            };
+
+            if (id) {
+                const index = adminBooks.findIndex(b => b.id == id);
+                adminBooks[index] = newBook;
+            } else {
+                adminBooks.push(newBook);
+            }
+
+            localStorage.setItem('adminBooks', JSON.stringify(adminBooks));
+            resetForm();
+            renderAdminTable();
+            alert('Livro salvo com sucesso! Use o botão "Exportar JSON" para atualizar o site.');
+        });
+
+        // Funções Globais para Edição e Exclusão
+        window.editBook = function(id) {
+            const book = adminBooks.find(b => b.id === id);
+            if (book) {
+                document.getElementById('bookId').value = book.id;
+                document.getElementById('inputTitle').value = book.titulo;
+                document.getElementById('inputAuthor').value = book.autor;
+                document.getElementById('inputCategory').value = book.categoria;
+                document.getElementById('inputColor').value = book.corCategoria;
+                document.getElementById('inputYear').value = book.ano;
+                document.getElementById('inputPdf').value = book.pdf;
+                document.getElementById('inputDesc').value = book.descricao;
+                
+                btnSave.textContent = 'Atualizar Livro';
+                btnCancel.style.display = 'inline-block';
+            }
+        };
+
+        window.deleteBook = function(id) {
+            if(confirm('Tem a certeza que deseja remover este livro?')) {
+                adminBooks = adminBooks.filter(b => b.id !== id);
+                localStorage.setItem('adminBooks', JSON.stringify(adminBooks));
+                renderAdminTable();
+            }
+        };
+
+        btnCancel.addEventListener('click', resetForm);
+
+        function resetForm() {
+            bookForm.reset();
+            document.getElementById('bookId').value = '';
+            btnSave.textContent = 'Adicionar Livro';
+            btnCancel.style.display = 'none';
+        }
+
+        renderAdminTable();
+    }
+
+    // Função para exportar o JSON atualizado
+    window.exportJSON = function() {
+        const adminBooks = JSON.parse(localStorage.getItem('adminBooks')) || allBooks;
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(adminBooks, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "books.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    };
+
+    // Chamar o painel se estiver na página admin
+    initAdminPanel();
+
     document.getElementById('prevPage')?.addEventListener('click', () => { if (pageNum <= 1) return; pageNum--; renderPage(pageNum); });
     document.getElementById('nextPage')?.addEventListener('click', () => { if (!pdfDoc || pageNum >= pdfDoc.numPages) return; pageNum++; renderPage(pageNum); });
     document.getElementById('zoomIn')?.addEventListener('click', () => { scale += 0.25; renderPage(pageNum); });
