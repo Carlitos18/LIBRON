@@ -276,4 +276,64 @@ document.addEventListener('DOMContentLoaded', () => {
         scale -= 0.25;
         renderPage(pageNum);
     });
+
+        // --- 5. PÁGINA BIBLIOTECA ACADÉMICA ---
+    function initAcademicPage() {
+        const container = document.getElementById('academicContainer');
+        const typeFilter = document.getElementById('academicTypeFilter');
+        const searchInput = document.getElementById('academicSearch');
+
+        if (!container) return;
+
+        const academicBooks = allBooks.filter(book => book.categoria === 'Académico');
+
+        const renderAcademic = (books) => {
+            if (books.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">Nenhum material académico encontrado.</p>';
+                return;
+            }
+            
+            container.innerHTML = books.map(book => `
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header text-white" style="background-color: ${book.corCategoria}">
+                            <small><i class="bi bi-file-earmark-text"></i> ${book.tipo || 'Recurso'}</small>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${book.titulo}</h5>
+                            <p class="card-text text-muted small">${book.autor} • ${book.ano}</p>
+                            <p class="card-text">${book.descricao}</p>
+                            <span class="badge bg-secondary">${book.subCategoria}</span>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 d-flex justify-content-between">
+                            <button class="btn btn-sm btn-outline-dark" onclick="openPdf('${book.pdf}')">Ler Agora</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="toggleFavorite(${book.id})">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const filterAcademic = () => {
+            const type = typeFilter.value;
+            const term = searchInput.value.toLowerCase();
+            
+            const filtered = academicBooks.filter(book => {
+                const matchType = type === 'all' || book.tipo === type;
+                const matchTerm = book.titulo.toLowerCase().includes(term) || book.descricao.toLowerCase().includes(term);
+                return matchType && matchTerm;
+            });
+            renderAcademic(filtered);
+        };
+
+        typeFilter.addEventListener('change', filterAcademic);
+        searchInput.addEventListener('input', filterAcademic);
+        
+        renderAcademic(academicBooks);
+    }
+
+    // Chamar a função quando os dados estiverem prontos
+    // (Certifique-se de chamar initAcademicPage() dentro do .then do fetch)
 });
